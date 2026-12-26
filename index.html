@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1e6b85" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%231e6b85'/%3E%3Ccircle cx='8' cy='7' r='4' fill='%23ffd264'/%3E%3Cpath d='M1 12c2-1.5 4-1.5 6 0s4 1.5 8 0v4H1z' fill='%2348b8c1'/%3E%3C/svg%3E"
+    />
+    <title>Sunmeadow Haven</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="game-shell" aria-label="Sunmeadow Haven">
+      <canvas id="game-canvas" aria-label="Sunmeadow Haven game world"></canvas>
+
+      <!-- Pixel-kit HUD layer -->
+      <div id="hud-root" class="hud-root" aria-live="polite">
+        <div class="hud-top-center">
+          <div id="title-plaque" class="title-plaque" aria-label="Sunmeadow Haven">
+            <canvas id="title-plaque-canvas" class="pixel-sprite title-plaque-canvas" aria-hidden="true"></canvas>
+            <span id="title-plaque-text" class="title-plaque-text">Sunmeadow Haven</span>
+          </div>
+          <!-- Dismissible portrait hint placed cleanly BELOW the title banner (auto-hides after 3s) -->
+          <button id="portrait-hint" class="portrait-hint" type="button" aria-label="Dismiss rotation tip">
+            <span>Rotate to landscape for best view</span>
+            <span class="portrait-hint-close" aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="compass-widget" title="North" aria-hidden="true">
+            <canvas id="compass-canvas" class="pixel-sprite compass-canvas"></canvas>
+          </div>
+          <button
+            id="sound-toggle-btn"
+            class="hud-icon-btn sound-btn"
+            type="button"
+            aria-label="Mute sound"
+            aria-pressed="false"
+            title="Toggle sound (M)"
+          >
+            <canvas id="sound-canvas" class="pixel-sprite sound-canvas" aria-hidden="true"></canvas>
+            <span class="sound-muted-slash" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Cozy interaction toast -->
+        <div id="interact-toast" class="interact-toast" role="status" aria-live="polite" hidden>
+          <div class="toast-inner">
+            <span id="interact-toast-title" class="toast-title"></span>
+            <p id="interact-toast-body" class="toast-body"></p>
+          </div>
+        </div>
+
+        <!-- Subtle desktop keybind pill (hidden automatically in touch mode) -->
+        <div id="keybind-pill" class="keybind-pill" aria-hidden="true">
+          <span><kbd>WASD</kbd> Move</span>
+          <span class="dot">&middot;</span>
+          <span><kbd>Shift</kbd> Sprint</span>
+          <span class="dot">&middot;</span>
+          <span><kbd>Space</kbd> Roll</span>
+          <span class="dot">&middot;</span>
+          <span><kbd>E</kbd> Interact</span>
+          <span class="dot">&middot;</span>
+          <span><kbd>M</kbd> Sound</span>
+        </div>
+      </div>
+
+      <!-- Mobile-landscape / touch controls layer -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <div id="joystick-zone" class="joystick-zone" role="application" aria-label="Movement joystick">
+          <div id="joystick-base" class="joystick-base">
+            <canvas id="joystick-ring-canvas" class="pixel-sprite joystick-ring-canvas" aria-hidden="true"></canvas>
+            <div id="joystick-knob" class="joystick-knob">
+              <canvas id="joystick-knob-canvas" class="pixel-sprite joystick-knob-canvas" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-pad">
+          <button
+            id="btn-interact"
+            class="touch-btn touch-btn-interact"
+            type="button"
+            aria-label="Interact"
+            data-active="false"
+            data-available="false"
+          >
+            <canvas id="interact-btn-canvas" class="pixel-sprite touch-btn-sprite" aria-hidden="true"></canvas>
+            <span class="touch-btn-label desktop-key-badge">E</span>
+          </button>
+
+          <button
+            id="btn-roll"
+            class="touch-btn touch-btn-roll"
+            type="button"
+            aria-label="Dodge roll"
+            data-active="false"
+          >
+            <canvas id="roll-btn-canvas" class="pixel-sprite touch-btn-sprite" aria-hidden="true"></canvas>
+            <span class="touch-btn-label">Roll</span>
+          </button>
+
+          <button
+            id="btn-sprint"
+            class="touch-btn touch-btn-sprint"
+            type="button"
+            aria-label="Sprint"
+            data-active="false"
+          >
+            <canvas id="sprint-btn-canvas" class="pixel-sprite touch-btn-sprite" aria-hidden="true"></canvas>
+            <span class="touch-btn-label">Sprint</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sunlit coastal loading overlay -->
+      <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="loading-sun" aria-hidden="true"></div>
+          <h1 class="loading-title">Sunmeadow Haven</h1>
+          <p id="loading-status" class="loading-status">Unrolling island charts&hellip;</p>
+          <div class="loading-bar-frame" aria-hidden="true">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+          <div id="loading-count" class="loading-count">0 / 15</div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
